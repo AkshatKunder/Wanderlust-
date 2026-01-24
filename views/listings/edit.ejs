@@ -1,0 +1,64 @@
+<% layout('layout/boilerplate') %>
+    <h3> Edit Listing</h3>
+    <div class="row">
+    <div class="col-8 offset-2">
+    <form method="post" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title:</label>
+            <input name="listing[title]" value="<%= listing.title %>" placeholder="Title" type="text" class="form-control" required>
+            <div class="invalid-feedback">
+                Please provide a valid title.
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description:</label>
+            <textarea name="listing[description]" placeholder="Description" class="form-control" required><%= listing.description %></textarea>
+            <div class="invalid-feedback">
+                Please provide a valid description.
+            </div>
+        </div>
+
+         <div class="mb-3">
+            <img src ="<%= ogimage %>" alt="Current Image" style="max-width: 200px; max-height: 200px;">
+            </div>
+        <div class="mb-3">
+            <label for="image" class="form-label">Upload New Image</label>
+            <input class="form-control" name="listing[image]"  placeholder="Image URL" type="file" required>
+            <div class="invalid-feedback">
+                Please provide a valid image URL.
+            </div>
+        </div>
+        <div class="row">
+            <div class="mb-3 col-4">
+            <label for="price" class="form-label">Price:</label>
+            <input class="form-control" name="listing[price]" value="<%= listing.price %>" type="number" required>
+            <div class="invalid-feedback">
+                Please provide a valid price.
+            </div>
+        </div>
+        <div class="mb-3 col-4">
+            <label for="country" class="form-label">Country:</label>
+            <input class="form-control" name="listing[country]" value="<%= listing.country %>" placeholder="Country" type="text" required>
+            <div class="invalid-feedback">
+                Please provide a valid country.
+            </div>
+        </div>
+        </div>
+        <div class="mb-3">
+            <label for="location" class="form-label">Location:</label>
+            <input class="form-control" name="listing[location]" value="<%= listing.location %>" type="text" required>
+            <div class="invalid-feedback">
+                Please provide a valid location.
+            </div>
+        </div>
+
+        <button class="add-btn">
+            EDIT
+        </button>
+        
+    </form>
+    </div>
+    </div>
+    
+</body>
+</html>
