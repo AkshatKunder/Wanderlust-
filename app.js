@@ -1,19 +1,15 @@
 if(process.env.NODE_ENV !== "production"){
     require('dotenv').config();
 }
-console.log(process.env.SECRET);
 
 const express = require('express');
 const app = express();
 const mongoose = require('mongoose');
-// const Listing = require('./models/listing.js');
 const path = require('path');
 const methodOverride = require('method-override');
 const ejsMate = require('ejs-mate');
-// const WrapAsync = require('./utils/WrapAsync.js');
+const cors = require('cors');
 const ExpressError = require('./utils/ExpressError.js');
-// const   {listingSchema ,reviewSchema} = require("./schema.js");
-// const Review = require('./models/reviews.js');
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 
@@ -26,14 +22,19 @@ const User = require("./models/user.js");
 const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
+const apiRouter = require("./routes/api");
 
 
 
-const { Http2ServerRequest } = require('http2');
+const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
-
+app.use(cors({
+    origin: clientOrigin,
+    credentials: true,
+}));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.engine('ejs', ejsMate);
 
@@ -78,10 +79,10 @@ const sessionOptions =
     resave : false,
     saveUninitialized : true,
     cookie:{
-        expires : Date.now() + 7 * 24 * 60 * 1000,
-        maxAge: 7 * 24 * 60 * 1000,
-        // httpOnly : true;
-
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly : true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
     },
 
 }
@@ -125,6 +126,7 @@ app.use((req, res, next)=>{
 // })
 
 
+app.use("/api", apiRouter);
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews",reviewsRouter);
 app.use("/",userRouter);
@@ -132,17 +134,31 @@ app.use("/",userRouter);
 
 
 app.use ((req, res, next) => {
+    if (req.path.startsWith("/api")) {
+        return res.status(404).json({ error: { message: "Not found" } });
+    }
     next(new ExpressError(404, 'Page Not Found'));
 });
 
 
 app.use((err, req, res, next) => {
     let { statusCode = 500 , message = "Something went wrong" } = err;
+    if (err.name === "CastError") {
+        statusCode = 400;
+        message = "Invalid identifier.";
+    }
+    if (req.path.startsWith("/api")) {
+        return res.status(statusCode).json({ error: { message } });
+    }
     res.status(statusCode).render("error.ejs" , { err });
-    //res.status(statusCode).send(message);
 });
 
 
-app.listen(8080, () => {
-    console.log('Server is running on port 8080');
-}); 
+if (require.main === module) {
+    const port = process.env.PORT || 8080;
+    app.listen(port, () => {
+        console.log(`Server is running on port ${port}`);
+    });
+}
+
+module.exports = app;
