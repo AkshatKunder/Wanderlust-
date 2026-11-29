@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const passport = require("passport");
-const { saveRedirectUrl } = require("../middleware");
+const { saveRedirectUrl } = require("../expressMiddleware");
 const userController = require("../controllers/user.js");
 
 router.get("/signup", userController.renderSignup);

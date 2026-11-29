@@ -4,6 +4,9 @@ if(process.env.NODE_ENV !== "production"){
 
 const express = require('express');
 const app = express();
+
+// Vercel terminates TLS at its proxy; needed for secure session cookies.
+app.set("trust proxy", 1);
 const mongoose = require('mongoose');
 const path = require('path');
 const methodOverride = require('method-override');

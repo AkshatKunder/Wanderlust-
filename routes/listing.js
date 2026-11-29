@@ -4,7 +4,7 @@ const WrapAsync = require('../utils/WrapAsync.js');
 const Listing = require('../models/listing.js');
 
 const   {listingSchema ,reviewSchema} = require("../schema.js");
-const {isloggedin, isOwner, validateListing} = require("../middleware.js");
+const {isloggedin, isOwner, validateListing} = require("../expressMiddleware.js");
 const listingController = require("../controllers/listing.js");
 const {storage} = require("../cloudConfig.js"); 
 const mullter = require('multer');

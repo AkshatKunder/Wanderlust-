@@ -12,7 +12,7 @@ const {
   normalizeListingBody,
   validateApiListing,
   validateApiReview,
-} = require("../../middleware");
+} = require("../../expressMiddleware");
 
 const upload = multer({ storage });
 const listingImage = upload.fields([

@@ -2,7 +2,7 @@
 const express = require("express");
 const router = express.Router({ mergeParams: true });
 const WrapAsync = require("../utils/WrapAsync.js");
-const { validateReview, isloggedin, isReviewAuthor } = require("../middleware.js");
+const { validateReview, isloggedin, isReviewAuthor } = require("../expressMiddleware.js");
 const reviewController = require("../controllers/review.js");
 
 // Create review route
