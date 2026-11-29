@@ -9,11 +9,11 @@ export default function ConfirmDialog({
   onClose,
   busy = false,
 }) {
-  const confirmRef = useRef(null);
+  const cancelRef = useRef(null);
 
   useEffect(() => {
     if (open) {
-      confirmRef.current?.focus();
+      cancelRef.current?.focus();
     }
   }, [open]);
 
@@ -39,14 +39,15 @@ export default function ConfirmDialog({
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 bg-ink/40"
+        tabIndex={-1}
+        className="absolute inset-0 bg-black/60"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-xl"
+        className="panel relative w-full max-w-md animate-rise p-6"
       >
         <h2 id="confirm-title" className="text-lg font-semibold text-ink">
           {title}
@@ -55,17 +56,17 @@ export default function ConfirmDialog({
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
+            ref={cancelRef}
             onClick={onClose}
-            className="rounded-full px-4 py-2 text-sm font-medium text-ink hover:bg-sand"
+            className="btn btn-ghost"
           >
             Cancel
           </button>
           <button
-            ref={confirmRef}
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-60"
+            className="btn btn-primary"
           >
             {busy ? "Working..." : confirmLabel}
           </button>

@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { usePageTitle } from "../hooks/usePageTitle";
+import Field from "../components/ui/Field";
 import ImageUploader from "../components/ui/ImageUploader";
 import ErrorState from "../components/ui/ErrorState";
 import { CATEGORIES } from "../data/categories";
@@ -19,6 +21,7 @@ const empty = {
 export default function ListingForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
+  usePageTitle(isEdit ? "Edit listing" : "Add a listing");
   const navigate = useNavigate();
   const toast = useToast();
   const { user } = useAuth();
@@ -73,6 +76,7 @@ export default function ListingForm() {
 
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: "" }));
   }
 
   function validate() {
@@ -86,6 +90,9 @@ export default function ListingForm() {
     if (!form.location.trim()) next.location = "Location is required.";
     if (!isEdit && !file) next.image = "Please upload a cover image.";
     setErrors(next);
+    if (Object.keys(next).length) {
+      toast.error("Please check the highlighted fields.");
+    }
     return Object.keys(next).length === 0;
   }
 
@@ -127,59 +134,28 @@ export default function ListingForm() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-semibold tracking-tight">{isEdit ? "Edit listing" : "Add a listing"}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{isEdit ? "Edit listing" : "Add a listing"}</h1>
       <p className="mt-2 text-muted">
         Share the essentials guests need: a clear title, honest description, nightly price in INR, and a strong cover photo.
       </p>
 
-      <form onSubmit={onSubmit} className="mt-8 space-y-5 rounded-[2rem] border border-line bg-card p-6 md:p-8">
-        <Field label="Title" error={errors.title}>
-          <input
-            value={form.title}
-            onChange={(event) => update("title", event.target.value)}
-            className="w-full rounded-2xl border border-line bg-white px-3 py-2.5 outline-none focus:border-accent"
-            placeholder="Sea-view loft in Bandra"
-          />
-        </Field>
-        <Field label="Description" error={errors.description}>
-          <textarea
-            rows="5"
-            value={form.description}
-            onChange={(event) => update("description", event.target.value)}
-            className="w-full rounded-2xl border border-line bg-white px-3 py-2.5 outline-none focus:border-accent"
-            placeholder="What makes this stay special?"
-          />
-        </Field>
+      <form noValidate onSubmit={onSubmit} className="mt-8 space-y-5 panel p-5 md:p-8">
+        <Field label="Title" error={errors.title} value={form.title} onChange={(event) => update("title", event.target.value)} placeholder="Sea-view loft in Bandra" />
+        <Field label="Description" error={errors.description} value={form.description} onChange={(event) => update("description", event.target.value)} as="textarea" rows="5" placeholder="What makes this stay special?" />
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Nightly price (INR)" error={errors.price}>
-            <input
-              type="number"
-              min="0"
-              value={form.price}
-              onChange={(event) => update("price", event.target.value)}
-              className="w-full rounded-2xl border border-line bg-white px-3 py-2.5 outline-none focus:border-accent"
-              placeholder="3500"
-            />
+          <Field label="Nightly price (INR)" error={errors.price} value={form.price} onChange={(event) => update("price", event.target.value)} type="number" min="0" inputMode="numeric" placeholder="3500" />
+          <Field label="Category" as="select" value={form.category} onChange={(event) => update("category", event.target.value)}>
+            {CATEGORIES.filter((item) => item.id !== "trending").map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
           </Field>
-          <Field label="Category">
-            <select value={form.category} onChange={(event) => update("category", event.target.value)} className="w-full rounded-2xl border border-line bg-white px-3 py-2.5 outline-none focus:border-accent">
-              {CATEGORIES.filter((item) => item.id !== "trending").map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <Field label="Location" error={errors.location} value={form.location} onChange={(event) => update("location", event.target.value)} placeholder="Mumbai" />
+          <Field label="Country" error={errors.country} value={form.country} onChange={(event) => update("country", event.target.value)} placeholder="India" />
         </div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Country" error={errors.country}>
-            <input value={form.country} onChange={(event) => update("country", event.target.value)} className="w-full rounded-2xl border border-line bg-white px-3 py-2.5 outline-none focus:border-accent" placeholder="India" />
-          </Field>
-          <Field label="Location" error={errors.location}>
-            <input value={form.location} onChange={(event) => update("location", event.target.value)} className="w-full rounded-2xl border border-line bg-white px-3 py-2.5 outline-none focus:border-accent" placeholder="Mumbai" />
-          </Field>
-        </div>
-        <Field label="Cover image" error={errors.image} hint={isEdit ? "Keep the current photo, or choose a replacement." : "Guests see this first."}>
+        <div>
+          <p className="mb-1.5 text-sm font-semibold">Cover image</p>
           <ImageUploader
             file={file}
             existingUrl={existingUrl}
@@ -189,26 +165,15 @@ export default function ListingForm() {
               setErrors((current) => ({ ...current, image: imageError || "" }));
             }}
           />
-        </Field>
+        </div>
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-full bg-accent px-6 py-3 font-semibold text-white hover:bg-accent-dark disabled:opacity-60"
+          className="btn btn-primary w-full md:w-auto"
         >
           {submitting ? "Saving..." : isEdit ? "Save changes" : "Publish listing"}
         </button>
       </form>
-    </div>
-  );
-}
-
-function Field({ label, error, hint, children }) {
-  return (
-    <div className="block">
-      <span className="mb-1 block text-sm font-medium">{label}</span>
-      {hint ? <span className="mb-2 block text-xs text-muted">{hint}</span> : null}
-      {children}
-      {error ? <span className="mt-1 block text-sm text-red-700">{error}</span> : null}
     </div>
   );
 }

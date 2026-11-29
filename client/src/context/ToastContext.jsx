@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 
 const ToastContext = createContext(null);
 
@@ -30,23 +30,28 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(100%-2rem,22rem)] flex-col gap-2">
+      <div className="pointer-events-none fixed right-4 top-20 z-50 flex w-[min(100%-2rem,22rem)] flex-col gap-2">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            role="status"
-            className={`pointer-events-auto flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 shadow-lg ${
+            role={toast.type === "error" ? "alert" : "status"}
+            className={`pointer-events-auto flex animate-rise items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-ink shadow-lift ${
               toast.type === "error"
-                ? "border-red-200 bg-white text-red-800"
-                : "border-emerald-200 bg-white text-emerald-900"
+                ? "border-danger"
+                : "border-success"
             }`}
           >
-            <p className="text-sm font-medium">{toast.message}</p>
+            {toast.type === "error" ? (
+              <CircleAlert className="h-5 w-5 shrink-0 text-danger" />
+            ) : (
+              <CircleCheck className="h-5 w-5 shrink-0 text-success" />
+            )}
+            <p className="min-w-0 flex-1 text-sm font-medium break-words">{toast.message}</p>
             <button
               type="button"
               aria-label="Dismiss notification"
               onClick={() => dismiss(toast.id)}
-              className="rounded-full p-1 text-current hover:bg-black/5"
+              className="rounded-full p-2 text-muted hover:bg-sand hover:text-ink"
             >
               <X className="h-4 w-4" />
             </button>

@@ -16,11 +16,11 @@ export default function StarRating({
 
   if (readOnly) {
     return (
-      <div className="flex items-center gap-0.5" aria-label={`${value} out of 5 stars`}>
+      <div className="flex items-center gap-0.5" role="img" aria-label={`${value} out of 5 stars`}>
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`${iconClass} ${star <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-stone-300"}`}
+            className={`${iconClass} ${star <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-line"}`}
           />
         ))}
       </div>
@@ -34,7 +34,7 @@ export default function StarRating({
         {[1, 2, 3, 4, 5].map((star) => {
           const selected = star <= value;
           return (
-            <label key={star} className="cursor-pointer">
+            <label key={star} className="cursor-pointer rounded-lg p-1.5 has-focus-visible:outline-2 has-focus-visible:outline-accent">
               <input
                 className="sr-only"
                 type="radio"
@@ -45,7 +45,7 @@ export default function StarRating({
               />
               <span className="sr-only">{star} star{star === 1 ? "" : "s"}</span>
               <Star
-                className={`${iconClass} transition ${selected ? "fill-amber-400 text-amber-400" : "text-stone-300 hover:text-amber-300"}`}
+                className={`${iconClass} transition ${selected ? "fill-amber-400 text-amber-400" : "text-muted hover:text-amber-300"}`}
               />
             </label>
           );
