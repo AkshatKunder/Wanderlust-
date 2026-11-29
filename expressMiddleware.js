@@ -127,6 +127,8 @@ module.exports.normalizeListingBody = (req, res, next) => {
             category: req.body.category,
         };
     }
+    // multipart fields arrive flat; drop the originals so validation sees only "listing".
+    req.body = { listing: req.body.listing };
     if (req.body.listing.category === "") {
         delete req.body.listing.category;
     }
