@@ -8,8 +8,12 @@ function publicUser(user) {
   return {
     id: String(user._id),
     username: user.username,
-    email: user.email || null,
   };
+}
+
+// Includes private fields; only send this to the user it describes.
+function currentUser(user) {
+  return user ? { ...publicUser(user), email: user.email || null } : null;
 }
 
 function publicReview(review) {
@@ -64,6 +68,7 @@ function publicListing(listing, { includeReviews = false } = {}) {
 
 module.exports = {
   publicUser,
+  currentUser,
   publicReview,
   publicListing,
   reviewStats,

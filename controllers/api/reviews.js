@@ -8,9 +8,9 @@ async function populatedListing(id) {
   return Listing.findById(id)
     .populate({
       path: "reviews",
-      populate: { path: "author", select: "username email" },
+      populate: { path: "author", select: "username" },
     })
-    .populate("owner", "username email");
+    .populate("owner", "username");
 }
 
 module.exports.create = async (req, res) => {

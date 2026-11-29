@@ -20,7 +20,7 @@ function uploadedFile(req) {
 
 module.exports.index = async (req, res) => {
   const listings = await Listing.find({})
-    .populate("owner", "username email")
+    .populate("owner", "username")
     .populate("reviews", "rating");
 
   const query = (req.query.q || "").trim();
@@ -52,9 +52,9 @@ module.exports.show = async (req, res) => {
   const listing = await Listing.findById(req.params.id)
     .populate({
       path: "reviews",
-      populate: { path: "author", select: "username email" },
+      populate: { path: "author", select: "username" },
     })
-    .populate("owner", "username email");
+    .populate("owner", "username");
 
   if (!listing) {
     throw new ExpressError(404, "Listing not found.");
@@ -75,7 +75,7 @@ module.exports.create = async (req, res) => {
   await listing.save();
 
   const populated = await Listing.findById(listing._id)
-    .populate("owner", "username email")
+    .populate("owner", "username")
     .populate("reviews", "rating");
 
   sendData(res, publicListing(populated, { includeReviews: true }), 201);
@@ -97,9 +97,9 @@ module.exports.update = async (req, res) => {
   const populated = await Listing.findById(listing._id)
     .populate({
       path: "reviews",
-      populate: { path: "author", select: "username email" },
+      populate: { path: "author", select: "username" },
     })
-    .populate("owner", "username email");
+    .populate("owner", "username");
 
   sendData(res, publicListing(populated, { includeReviews: true }));
 };

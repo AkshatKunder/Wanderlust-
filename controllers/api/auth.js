@@ -1,11 +1,11 @@
 const passport = require("passport");
 const User = require("../../models/user");
 const ExpressError = require("../../utils/ExpressError");
-const { publicUser } = require("../../utils/serialize");
+const { currentUser } = require("../../utils/serialize");
 const { sendData, sendError } = require("../../utils/sendJson");
 
 module.exports.me = (req, res) => {
-  sendData(res, { user: publicUser(req.user) });
+  sendData(res, { user: currentUser(req.user) });
 };
 
 module.exports.signup = async (req, res, next) => {
@@ -21,7 +21,7 @@ module.exports.signup = async (req, res, next) => {
       if (err) {
         return next(err);
       }
-      sendData(res, { user: publicUser(registered) }, 201);
+      sendData(res, { user: currentUser(registered) }, 201);
     });
   } catch (error) {
     throw new ExpressError(400, error.message);
@@ -40,7 +40,7 @@ module.exports.login = (req, res, next) => {
       if (loginErr) {
         return next(loginErr);
       }
-      sendData(res, { user: publicUser(user) });
+      sendData(res, { user: currentUser(user) });
     });
   })(req, res, next);
 };
